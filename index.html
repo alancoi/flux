@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLUX - Sincroniza tus ventas automáticamente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+html,body{margin:0 !important;padding:0 !important;width:100%;overflow-x:hidden;background-color:#f9fafb}
+:root{--primary:#0066FF;--secondary:#7C3AED;--success:#10B981;--warning:#F59E0B;--danger:#EF4444;--text-main:#1F2937;--text-sec:#6B7280;--bg-light:#F9FAFB;--bg-lighter:#FFFFFF;--shadow-soft:0 4px 10px rgba(0,102,255,0.08);--shadow-medium:0 8px 20px rgba(0,102,255,0.12);--transition:all 0.3s cubic-bezier(0.25,0.8,0.25,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Poppins',sans-serif;font-size:15px;line-height:1.6;color:var(--text-main)}
+.top-flash-sale-bar{background:linear-gradient(90deg, #0066FF 0%, #7C3AED 100%);color:var(--bg-lighter);padding:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center;font-family:'Montserrat',sans-serif;position:sticky;top:0;z-index:10000;width:100%;margin-top:0 !important;will-change:transform}
+.top-bar-line-1{display:flex;align-items:center;justify-content:space-between;width:100%}
+.top-flash-sale-bar .sale-title{font-weight:700;font-size:13px;flex:1;text-align:left}
+.top-flash-sale-bar #flash-sale-countdown{font-size:12px;font-weight:800;color:var(--primary);background-color:var(--bg-lighter);padding:4px 10px;border-radius:4px}
+.top-flash-sale-bar .shop-now-btn{width:100%;background-color:#7C3AED;color:var(--bg-lighter);padding:11px 0;text-decoration:none;font-weight:900;border-radius:4px;font-size:13px;transition:var(--transition);text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 2px 5px rgba(0,0,0,0.2)}
+.top-flash-sale-bar .shop-now-btn:hover{background-color:#6D28D9}
+@media(min-width:600px){.top-flash-sale-bar{flex-direction:row;justify-content:space-between;padding:10px 20px}.shop-now-btn{width:auto;padding:8px 18px;font-size:13px}.top-bar-line-1{width:auto;justify-content:flex-start;gap:12px}}
+section{padding:30px 15px;position:relative}
+.container{max-width:100%;margin:0 auto;padding:0 15px}
+h1,h2,h3,h4,h5,h6{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--primary);line-height:1.2}
+h1{font-size:26px;letter-spacing:-0.5px}
+h2{font-size:24px;text-align:center;margin-bottom:20px}
+h2::after{content:'';display:block;width:60px;height:3px;background:var(--primary);margin:10px auto 0;border-radius:2px;opacity:0.5}
+.cta-button{font-family:'Montserrat',sans-serif;background:var(--primary);color:var(--bg-lighter);border:none;padding:16px;font-size:18px;font-weight:700;border-radius:50px;cursor:pointer;transition:var(--transition);box-shadow:0 8px 20px rgba(0,102,255,0.3);display:block;margin:12px auto;width:100%;text-decoration:none;text-align:center;text-transform:uppercase;letter-spacing:0.5px;animation:pulse-big 1.5s infinite}
+.cta-button:hover{background:#0052CC;transform:translateY(-3px) scale(1.02);box-shadow:0 10px 25px rgba(0,102,255,0.4);animation:none}
+@keyframes pulse-big{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+.section-header-badge{background:var(--primary);color:white;padding:12px 20px;text-align:center;font-weight:700;font-size:18px;text-transform:uppercase;border-radius:8px;margin-bottom:25px;box-shadow:0 5px 15px rgba(0,102,255,0.2);display:inline-block;width:100%}
+.pain-list-item{display:flex;gap:15px;margin-bottom:15px;align-items:flex-start;font-size:15px;line-height:1.5;padding:15px;border-left:4px solid var(--primary);background:var(--bg-lighter);box-shadow:var(--shadow-soft);border-radius:6px;color:var(--text-main)}
+.pain-list-item i{color:var(--primary);font-size:20px;margin-top:3px}
+.learning-cards-container{display:flex;flex-direction:column;gap:20px;max-width:600px;margin:0 auto}
+.learning-card{background:#F3F4F6;border-radius:12px;padding:25px 20px;box-shadow:var(--shadow-soft);text-align:left;border:1px solid rgba(0,102,255,0.1)}
+.learning-card h3{color:var(--primary);text-transform:uppercase;font-size:18px;font-weight:800;margin-bottom:10px;line-height:1.3}
+.learning-card p{color:var(--text-main);font-size:14px;margin-bottom:20px;line-height:1.6}
+.section-dolores-bg,.section-beneficios-bg{padding:50px 15px;background-color:#F3F4F6;position:relative}
+.pricing-section.dark-theme{background:linear-gradient(135deg, #0066FF 0%, #7C3AED 100%);color:var(--bg-lighter);border-top:1px solid #5B4FDE;padding:40px 15px}
+.pricing-section.dark-theme h2,.pricing-section.dark-theme p{color:var(--bg-lighter)}
+.pricing-grid{display:flex;flex-wrap:wrap;justify-content:center;max-width:1000px;margin:20px auto 0;gap:20px}
+.pricing-card{border:2px solid #F59E0B;background:linear-gradient(160deg,#0066FF,#0052CC);box-shadow:0 0 25px rgba(245,158,11,0.3);padding:20px;width:100%;max-width:320px;border-radius:12px;text-align:center;display:flex;flex-direction:column;transform:none}
+.pricing-card.highlighted{transform:scale(1.05)}
+.pricing-card h3{font-size:24px;margin-bottom:8px;color:#fff}
+.price-display{margin:12px 0}
+.price-display .price-new{font-size:44px;font-weight:800;color:#10B981}
+.price-display .price-old{font-size:18px;text-decoration:line-through;color:#ccc}
+.best-value-badge{background:#F59E0B;color:var(--primary);padding:6px 20px;border-radius:50px;font-weight:bold;font-size:13px;text-transform:uppercase;display:inline-block;margin-bottom:15px;box-shadow:0 4px 10px rgba(245,158,11,0.4)}
+.hero-cta-container{text-align:center;margin-top:15px;display:flex;flex-direction:column;align-items:center}
+.cta-button.hero-gold{background:var(--primary);color:var(--bg-lighter);box-shadow:0 4px 15px rgba(0,102,255,0.4);width:100%;max-width:380px;padding:14px 20px;font-size:16px;margin:0 auto;border:1px solid rgba(255,255,255,0.2);animation:pulse-gold 2s infinite}
+.cta-button.hero-gold:hover{background:#0052CC;transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,102,255,0.6)}
+@keyframes pulse-gold{0%{box-shadow:0 0 0 0 rgba(0,102,255,0.7)}70%{box-shadow:0 0 0 10px rgba(0,102,255,0)}100%{box-shadow:0 0 0 0 rgba(0,102,255,0)}}
+.security-text{font-size:11px;margin-top:10px;color:var(--text-sec);font-weight:500;letter-spacing:0.5px}
+.hero-social-proof{background-color:#7C3AED;border-radius:50px;padding:8px 15px;display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:15px;margin-bottom:15px;box-shadow:0 2px 5px rgba(0,0,0,0.05);max-width:95%}
+.hsp-stars{display:flex;flex-direction:column;line-height:1.2;text-align:left}
+.hsp-stars-icons{display:flex;align-items:center;margin-bottom:2px}
+.hsp-stars-icons svg{fill:#FFC107;margin-right:1px}
+.hsp-text{font-size:12px;font-weight:700;color:white;white-space:nowrap}
+.hsp-text span{font-weight:400;color:#eee}
+.hsp-divider{width:1px;height:30px;background-color:rgba(255,255,255,0.2)}
+.hsp-icon-box{width:36px;height:36px;border-radius:50%;background:var(--bg-lighter);display:flex;align-items:center;justify-content:center;border:2px solid var(--primary);flex-shrink:0}
+.hsp-icon-box svg{fill:var(--primary)}
+.iphone-notification{position:fixed;top:20px;right:20px;background:rgba(255,255,255,0.98);backdrop-filter:blur(10px);padding:12px;border-radius:14px;box-shadow:0 5px 20px rgba(0,0,0,0.15);width:300px;z-index:10000;display:flex;gap:12px;align-items:flex-start;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transform:translateY(-150%);transition:transform 0.5s cubic-bezier(0.175,0.885,0.32,1.275);border:1px solid rgba(0,0,0,0.05);visibility:hidden}
+.iphone-notification.visible{transform:translateY(0);visibility:visible}
+.notif-icon-box{width:38px;height:38px;border-radius:10px;overflow:hidden;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notif-icon-box img{width:100%;height:100%;object-fit:cover}
+.notif-content{flex:1}
+.notif-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.notif-app-name{font-size:11px;font-weight:600;color:#555;text-transform:uppercase}
+.notif-time{font-size:11px;color:#888}
+.notif-body{font-size:13px;color:#111;line-height:1.3}
+@media(max-width:600px){.iphone-notification{top:10px;left:50%;transform:translate(-50%,-150%);width:92%}.iphone-notification.visible{transform:translate(-50%,0)}}
+.sticky-cta-mobile{position:fixed;bottom:0;left:0;width:100%;background:rgba(255,255,255,0.98);backdrop-filter:blur(5px);padding:10px 15px;box-shadow:0 -5px 20px rgba(0,0,0,0.15);z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(100%);transition:transform 0.3s ease-in-out;border-top:2px solid #F59E0B;visibility:hidden;will-change:transform}
+.sticky-cta-mobile.visible{transform:translateY(0);visibility:visible}
+.sticky-info{text-align:left;line-height:1.1;flex:1}
+.sticky-product-name{font-size:10px;text-transform:uppercase;color:var(--text-sec);font-weight:700;margin-bottom:2px;letter-spacing:0.5px}
+.sticky-price-box{display:flex;align-items:baseline;gap:6px}
+.sticky-price{font-weight:800;font-size:18px;color:var(--primary)}
+.sticky-btn{background:var(--primary);color:var(--bg-lighter);text-decoration:none;font-weight:900;padding:12px 20px;border-radius:50px;font-size:13px;text-transform:uppercase;box-shadow:0 4px 10px rgba(0,102,255,0.4);animation:pulse-gold 2s infinite;flex-shrink:0;white-space:nowrap}
+@media(min-width:768px){.sticky-cta-mobile{display:none}}
+.faq-section{background:#F3F4F6}
+.faq-item{margin-bottom:12px;border-radius:8px;overflow:hidden;box-shadow:var(--shadow-soft);border:1px solid #ddd;background:var(--bg-lighter)}
+.faq-question{padding:15px;font-weight:700;font-size:16px;cursor:pointer;position:relative;display:flex;justify-content:space-between;align-items:center;color:var(--primary)}
+.faq-question::after{content:'+';font-size:22px;color:var(--danger);transition:var(--transition)}
+.faq-question.active::after{content:'-'}
+.faq-answer{padding:0 15px;max-height:0;overflow:hidden;transition:max-height 0.3s ease-out;font-size:14px}
+.faq-answer-content{padding:15px 0;line-height:1.5;border-top:1px solid #eee}
+footer{background:var(--primary);color:#ccc;text-align:center;padding:20px 15px;font-size:12px}
+.gourmet-hero-final{display:block;text-align:center;padding-top:25px}
+.gourmet-hero-final .main-promise h2{font-size:26px;line-height:1.1;margin:0 auto 15px auto;color:var(--primary)}
+    </style>
+</head>
+<body>
+<!-- TOP BAR COUNTDOWN -->
+<div class="top-flash-sale-bar">
+  <div class="top-bar-line-1">
+    <span class="sale-title">⚡ OFERTA LIMITADA | Solo quedan ➤</span>
+    <div id="flash-sale-countdown">14:50</div>
+  </div>
+  <a href="#elige-tu-plan" class="shop-now-btn">ACTIVÁ FLUX AHORA</a>
+</div>
+
+<!-- NOTIFICACION FLOTANTE -->
+<div class="iphone-notification visible" id="sales-notification" aria-live="polite">
+  <div class="notif-icon-box">
+    <i class="fas fa-check" style="color:white;font-size:18px"></i>
+  </div>
+  <div class="notif-content">
+    <div class="notif-header">
+      <span class="notif-app-name">CONEXIÓN EXITOSA</span>
+      <span class="notif-time">Ahora</span>
+    </div>
+    <div class="notif-body" id="notif-message"><strong>Juan M.</strong> acaba de sincronizar sus ventas de Shopify.</div>
+  </div>
+</div>
+
+<!-- SECCIÓN HERO -->
+<section class="gourmet-hero-final" style="padding-bottom:0">
+  <div class="container" style="max-width:650px">
+    <div class="main-promise" style="margin-bottom:25px;max-width:650px;margin-left:auto;margin-right:auto">
+      <p style="color:var(--primary);font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:13px;margin-bottom:10px">⚡ Sincronización en tiempo real</p>
+      <h1 class="main-headline" style="font-size:28px;line-height:1.2;margin-bottom:15px;font-weight:800;color:var(--primary)">Conecta Shopify o Tienda Nube con Google Sheets en un click ⚡</h1>
+      <p class="sub-headline" style="font-size:16px;line-height:1.5;max-width:600px;margin:0 auto;color:var(--text-main)">Cada venta llega automáticamente a tu Sheets. Sin código. Sin complicaciones. <br><strong>Acceso de por vida. Un pago.</strong></p>
+    </div>
+    <div style="margin-bottom:20px;border-radius:12px;overflow:hidden;box-shadow:0 0 25px rgba(0,102,255,0.4)">
+      <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/ChatGPT_Image_2_jul_2026_11_09_41_p.m..png?v=1783048306" alt="FLUX Dashboard" style="width:100%;display:block;height:auto" loading="eager" fetchpriority="high" decoding="sync">
+    </div>
+    <div style="text-align:left;margin:0 auto 20px;max-width:500px;font-size:17px;color:var(--text-main);line-height:1.6">
+      <div style="margin-bottom:10px"><i class="fas fa-check-circle" style="color:var(--primary)"></i> <strong>Sincronización en tiempo real</strong> - cada venta al instante</div>
+      <div style="margin-bottom:10px"><i class="fas fa-check-circle" style="color:var(--primary)"></i> <strong>Sin límites</strong> - procesa todas tus ventas</div>
+      <div style="margin-bottom:10px"><i class="fas fa-check-circle" style="color:var(--primary)"></i> <strong>Un click</strong> - conecta en segundos sin código</div>
+      <div style="margin-bottom:10px"><i class="fas fa-check-circle" style="color:var(--primary)"></i> <strong>Soporte de por vida</strong> - siempre hay alguien</div>
+    </div>
+    <div class="hero-cta-container">
+      <a class="cta-button hero-gold" href="#elige-tu-plan">ELEGÍ TU PLAN ➤</a>
+      <div class="security-text"><i class="fas fa-lock" style="color:var(--secondary)"></i> Pago seguro | <i class="fas fa-check-circle" style="color:var(--success)"></i> Acceso de por vida</div>
+      <div class="hero-social-proof">
+        <div class="hsp-stars">
+          <div class="hsp-stars-icons">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          </div>
+          <div class="hsp-text">4.9/5 <span>+1.200 emprendedores lo usan</span></div>
+        </div>
+        <div class="hsp-divider"></div>
+        <div class="hsp-icon-box"><i class="fas fa-bolt" style="color:var(--primary)"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN PROBLEMAS -->
+<section style="background:var(--bg-light)">
+  <div class="container">
+    <div class="section-header-badge" style="background:var(--danger)">¿Tenes alguno de estos problemas?</div>
+    <div class="pain-list">
+      <div class="pain-list-item"><i class="fas fa-times-circle"></i><div><strong>Actualizar ventas manualmente en Sheets</strong> - Pérdida de tiempo, errores, datos desactualizados.</div></div>
+      <div class="pain-list-item"><i class="fas fa-times-circle"></i><div><strong>No saber ventas en tiempo real</strong> - No tomar decisiones rápidas, perder oportunidades.</div></div>
+      <div class="pain-list-item"><i class="fas fa-times-circle"></i><div><strong>Integración manual con APIs complejas</strong> - Necesita programador, costo alto, difícil mantener.</div></div>
+      <div class="pain-list-item"><i class="fas fa-times-circle"></i><div><strong>Falta de reportes automáticos</strong> - No entiende qué vende, no optimiza, desperdicia potencial.</div></div>
+    </div>
+    <p style="text-align:center;font-style:italic;color:var(--text-sec)">¿Te ves reflejado? FLUX es la solución 👇</p>
+  </div>
+</section>
+
+<!-- SECCIÓN BENEFICIOS -->
+<section class="section-beneficios-bg">
+  <div class="container">
+    <div class="section-header-badge">🎯 Que vas a conseguir</div>
+    <div class="learning-cards-container">
+      <div class="learning-card"><h3>⏱️ AHORRA TIEMPO</h3><p>Olvídate de actualizar datos manualmente. FLUX lo hace por ti en tiempo real. Recupera esas horas para crecer tu negocio.</p></div>
+      <div class="learning-card"><h3>📊 DECISIONES MÁS RÁPIDAS</h3><p>Tus ventas en Sheets actualizadas al instante. Analiza números reales, toma decisiones inteligentes, crece más rápido.</p></div>
+      <div class="learning-card"><h3>🚀 SIN COMPLICACIONES</h3><p>Un click. Sin código. Sin desarrolladores caros. Sin configuraciones complejas. FLUX es simple para cualquiera.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN PRECIOS -->
+<section class="pricing-section dark-theme" id="elige-tu-plan">
+  <div class="container" style="max-width:1200px">
+    <div class="section-header-badge" style="background:var(--danger)">💰 PLANES Y PRECIOS</div>
+    <h2 style="color:white">Acceso de Por Vida. Un Pago. Cero Suscripciones.</h2>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="best-value-badge" style="background:var(--success);color:white">PARA EMPEZAR</div>
+        <h3>STARTER</h3>
+        <p style="color:rgba(255,255,255,0.9);font-size:14px;margin:10px 0">Hasta 50 ventas/mes</p>
+        <div class="price-display"><div class="price-new" style="color:white;font-size:42px;text-shadow:0 0 20px rgba(255,255,255,0.5)">$19.990</div><p style="color:rgba(255,255,255,0.8);font-size:12px;margin:5px 0">Pago único de por vida</p></div>
+        <div style="background:rgba(255,255,255,0.1);padding:15px;border-radius:8px;margin:15px 0;text-align:left;font-size:13px;color:rgba(255,255,255,0.95)">
+          <p style="margin:0 0 10px 0;font-weight:700;color:var(--success)">✅ INCLUIDO:</p>
+          <ul style="list-style:none;padding:0;margin:0;line-height:1.8">
+            <li>✓ Sincronización en tiempo real</li>
+            <li>✓ Shopify + Tienda Nube</li>
+            <li>✓ Actualizaciones gratis</li>
+            <li>✓ Reportes automáticos</li>
+            <li>✓ Dashboard básico</li>
+          </ul>
+        </div>
+        <a href="#" class="cta-button" style="background:var(--success);color:white;margin:15px 0 10px;width:100%;font-weight:900">ACTIVAR PLAN</a>
+      </div>
+
+      <div class="pricing-card highlighted" style="box-shadow:0 0 40px rgba(245,158,11,0.6),0 0 80px rgba(245,158,11,0.3)">
+        <div class="best-value-badge" style="background:#F59E0B;color:white;box-shadow:0 0 20px rgba(245,158,11,0.8);font-size:14px;font-weight:800">⭐ MÁS POPULAR</div>
+        <h3 style="font-size:28px;color:white;text-shadow:0 0 10px rgba(255,255,255,0.3)">PRO</h3>
+        <p style="color:rgba(255,255,255,0.9);font-size:14px;margin:10px 0">Hasta 100 ventas/mes</p>
+        <div class="price-display"><div style="font-size:14px;text-decoration:line-through;color:rgba(255,255,255,0.6);margin-bottom:5px">$79.990</div><div class="price-new" style="color:white;font-size:52px;text-shadow:0 0 20px rgba(255,255,255,0.5)">$23.990</div><p style="color:rgba(255,255,255,0.8);font-size:12px;margin:5px 0">Pago único de por vida</p></div>
+        <div style="background:rgba(255,255,255,0.1);padding:15px;border-radius:8px;margin:15px 0;text-align:left;font-size:13px;color:rgba(255,255,255,0.95)">
+          <p style="margin:0 0 10px 0;font-weight:700;color:var(--success)">✅ TODO DE STARTER + :</p>
+          <ul style="list-style:none;padding:0;margin:0;line-height:1.8">
+            <li>✓ Análisis avanzados</li>
+            <li>✓ Integraciones extra</li>
+            <li>✓ Filtros personalizados</li>
+            <li>✓ Backups automáticos</li>
+            <li>✓ Soporte por mail</li>
+          </ul>
+        </div>
+        <a href="#" class="cta-button" style="background:var(--success);color:white;margin:15px 0 10px;width:100%;font-weight:900">ACTIVAR PLAN</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="best-value-badge" style="background:#F59E0B;color:var(--text-main);box-shadow:0 0 15px rgba(245,158,11,0.6)">🚀 ILIMITADO</div>
+        <h3 style="color:white;text-shadow:0 0 10px rgba(255,255,255,0.3)">UNLIMITED</h3>
+        <p style="color:rgba(255,255,255,0.9);font-size:14px;margin:10px 0">Ventas sin límites</p>
+        <div class="price-display"><div style="font-size:14px;text-decoration:line-through;color:rgba(255,255,255,0.6);margin-bottom:5px">$189.900</div><div class="price-new" style="color:white;font-size:52px;text-shadow:0 0 20px rgba(255,255,255,0.5)">$29.990</div><p style="color:rgba(255,255,255,0.8);font-size:12px;margin:5px 0">Pago único de por vida</p></div>
+        <div style="background:rgba(255,255,255,0.1);padding:15px;border-radius:8px;margin:15px 0;text-align:left;font-size:13px;color:rgba(255,255,255,0.95)">
+          <p style="margin:0 0 10px 0;font-weight:700;color:var(--success)">✅ TODO INCLUIDO:</p>
+          <ul style="list-style:none;padding:0;margin:0;line-height:1.7">
+            <li>✓ Ventas SIN LÍMITES</li>
+            <li>✓ Todas las features</li>
+            <li>✓ Ganancia mensual</li>
+            <li>✓ Cuadros de finanzas</li>
+            <li>✓ Soporte prioritario</li>
+          </ul>
+        </div>
+        <a href="#" class="cta-button" style="background:var(--success);color:white;margin:15px 0 10px;width:100%;font-weight:900">ACTIVAR PLAN</a>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;max-width:500px;margin:30px auto 0;text-align:center">
+      <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:15px">
+        <div style="font-size:28px;margin-bottom:8px">🛡️</div>
+        <p style="font-weight:700;color:white;font-size:14px;margin:0">Compra Segura</p>
+        <p style="font-size:12px;color:rgba(255,255,255,0.8);margin:5px 0 0">Datos protegidos</p>
+      </div>
+      <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:15px">
+        <div style="font-size:28px;margin-bottom:8px">✅</div>
+        <p style="font-weight:700;color:white;font-size:14px;margin:0">7 Días de Garantía</p>
+        <p style="font-size:12px;color:rgba(255,255,255,0.8);margin:5px 0 0">100% reembolso</p>
+      </div>
+    </div>
+
+    <div style="background:rgba(239,68,68,0.15);border:2px solid #EF4444;border-radius:12px;padding:15px;margin:30px auto;text-align:center;max-width:600px">
+      <p style="color:#EF4444;font-weight:700;font-size:14px;margin:0 0 8px 0">⏰ OFERTA POR TIEMPO LIMITADO</p>
+      <p style="color:white;font-size:13px;margin:0">Después de <span id="countdown-pricing" style="font-weight:700;color:var(--warning);font-size:16px">14:50</span> minutos, los precios suben</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIOS -->
+<section style="background:var(--bg-lighter);padding:40px 15px">
+  <div class="container" style="max-width:1200px">
+    <div style="text-align:center;margin-bottom:40px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        <span style="font-size:28px;font-weight:800;color:var(--primary)">4.9</span>
+      </div>
+      <h2 style="color:var(--primary);margin-bottom:10px">Lo que dicen nuestros usuarios</h2>
+      <p style="color:var(--text-sec);font-size:15px">Emprendedores que ya automatizan sus ventas</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;max-width:1200px;margin:0 auto">
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/77.jpg?v=1783048293" alt="María P." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">María P.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificada</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Ahorro 5 horas semanales. Antes actualizaba todo manualmente. Ahora es automático."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/9c614d2c6bf0784dcc4b0fff49a28f3b.jpg?v=1783048293" alt="Carlos R." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Carlos R.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificado</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Genial. Sin código, sin complicaciones. Mis datos en Sheets actualizados siempre."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/88.jpg?v=1783048293" alt="Sofía L." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Sofía L.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificada</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Tomo decisiones más rápido. Ver ventas en tiempo real cambió mi negocio."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/48adab70e6117372067478dca1a557ff.jpg?v=1783048293" alt="Lucas P." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Lucas P.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificado</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"FLUX me sacó del estrés. Ahora duermo tranquilo sabiendo que todo funciona solo."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/22.jpg?v=1783048293" alt="Martina G." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Martina G.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificada</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Increíble. Es como tener un empleado virtual que nunca descansa. Muy recomendado."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/bafd9dd382ef2f7a6df4d4214578100f.jpg?v=1783048293" alt="Diego R." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Diego R.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificado</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Excelente inversión. Recuperé lo invertido en FLUX en la primera semana de uso."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/11.jpg?v=1783048293" alt="Valeria S." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Valeria S.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificada</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Finalmente puedo enfocarse en lo que importa. FLUX maneja todo lo demás automáticamente."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/1bdbf461f3a07366884277b6df664611.jpg?v=1783048293" alt="Gonzalo M." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Gonzalo M.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificado</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"El mejor investment que hice este año. Simple y poderoso. Sin sopesas."</p>
+        </div>
+      </div>
+      <div style="background:white;border:1px solid #eee;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,102,255,0.08);display:flex;flex-direction:column;height:100%">
+        <img src="https://cdn.shopify.com/s/files/1/0773/3909/9273/files/mujer2.jpg?v=1783048293" alt="Florencia T." style="width:100%;height:180px;object-fit:cover">
+        <div style="padding:20px;display:flex;flex-direction:column;flex-grow:1">
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span style="font-weight:700;color:var(--text-main);font-size:14px">Florencia T.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 512 512" fill="#0066FF"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"></path></svg>
+          <span style="font-size:12px;color:var(--text-sec)">Verificada</span>
+        </div>
+        <div style="display:flex;gap:2px;margin-bottom:10px">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 576 512" fill="#FFC107"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"></path></svg>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--text-main);flex-grow:1">"Pasé de 2 horas diarias actualizando datos a 5 minutos. Mi productividad por las nubes."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="container" style="max-width:500px">
+    <h2 style="color:var(--primary)">❓ Preguntas Frecuentes</h2>
+    <div class="faq-container">
+      <div class="faq-item">
+        <div class="faq-question">¿Funciona con Shopify y Tienda Nube?</div>
+        <div class="faq-answer"><div class="faq-answer-content">Sí. FLUX se conecta con ambas plataformas. Un click y listo.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Es realmente de por vida?</div>
+        <div class="faq-answer"><div class="faq-answer-content">Sí, 100% de por vida. Un pago, acceso ilimitado. Sin suscripciones mensuales.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Qué pasa si tengo un problema?</div>
+        <div class="faq-answer"><div class="faq-answer-content">Tenés soporte técnico de por vida incluido. Responden en 24hs.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Necesito saber de código?</div>
+        <div class="faq-answer"><div class="faq-answer-content">No. FLUX es para cualquiera. Un click y funciona. Sin programación.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">¿Qué pasa si no me gusta?</div>
+        <div class="faq-answer"><div class="faq-answer-content">Garantía de 7 días. Si no te funciona, devolvemos tu dinero. Sin preguntas.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section style="background:linear-gradient(135deg, #0066FF 0%, #7C3AED 100%);padding:40px 15px;text-align:center">
+  <div class="container" style="max-width:600px">
+    <h2 style="color:white;margin-top:0">¿Listo para automatizar?</h2>
+    <p style="color:rgba(255,255,255,0.95);font-size:16px;margin:15px 0">No hay más excusas. No hay más datos desactualizados. No hay más decisiones lentas.</p>
+    <div style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.3);border-radius:12px;padding:20px;margin:20px 0">
+      <div style="font-size:48px;font-weight:900;color:var(--success);margin-bottom:10px">$23.990</div>
+      <p style="color:white;font-size:13px;margin:0 0 15px 0">Plan PRO con acceso de por vida<br>Incluye sincronización, reportes y soporte</p>
+      <a href="#" style="display:block;width:100%;padding:14px;background:var(--success);color:white;text-align:center;border-radius:8px;text-decoration:none;font-weight:900;font-size:16px;margin-bottom:10px;border:none;cursor:pointer">ACTIVAR FLUX AHORA</a>
+      <p style="color:rgba(255,255,255,0.7);font-size:11px;margin:0">🛡️ Pago seguro | 🔒 Datos protegidos | ✅ Garantía 7 días</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 - FLUX | Todos los derechos reservados</p>
+  <p>Flujo de ventas sin límites | Sincronización automática</p>
+</footer>
+
+<!-- STICKY CTA MOBILE -->
+<div class="sticky-cta-mobile" id="sticky-cta" aria-hidden="true">
+  <div class="sticky-info">
+    <div class="sticky-product-name">⚡ FLUX Pro</div>
+    <div class="sticky-price-box"><div class="sticky-price">$23.990</div></div>
+  </div>
+  <a href="#elige-tu-plan" class="sticky-btn">VER PLANES ➤</a>
+</div>
+
+<script defer="">
+(function(){
+  var idle=window.requestIdleCallback||function(cb){setTimeout(cb,200)};
+  document.addEventListener('DOMContentLoaded',function(){
+    function startCountdown(secs,display,display2){
+      var t=secs;
+      var iv=setInterval(function(){
+        var m=parseInt(t/60,10),s=parseInt(t%60,10);
+        m=m<10?'0'+m:m; s=s<10?'0'+s:s;
+        if(display) display.textContent=m+':'+s;
+        if(display2) display2.textContent=m+':'+s;
+        if(--t<0) clearInterval(iv);
+      },1000);
+    }
+    startCountdown(900,document.querySelector('#flash-sale-countdown'),document.querySelector('#countdown-pricing'));
+    document.querySelectorAll('.faq-question').forEach(function(q){
+      q.addEventListener('click',function(){
+        var wasActive=q.classList.contains('active');
+        document.querySelectorAll('.faq-question.active').forEach(function(el){
+          el.classList.remove('active');
+          el.nextElementSibling.style.maxHeight=null;
+        });
+        if(!wasActive){
+          q.classList.add('active');
+          q.nextElementSibling.style.maxHeight=q.nextElementSibling.scrollHeight+'px';
+        }
+      });
+    });
+    var heroSec=document.querySelector('.gourmet-hero-final');
+    var stickyCta=document.getElementById('sticky-cta');
+    if(heroSec&&stickyCta){
+      window.addEventListener('scroll',function(){
+        if(window.scrollY>heroSec.offsetHeight){
+          stickyCta.classList.add('visible');
+          stickyCta.setAttribute('aria-hidden','false');
+        } else {
+          stickyCta.classList.remove('visible');
+          stickyCta.setAttribute('aria-hidden','true');
+        }
+      },{passive:true});
+    }
+    idle(function(){
+      var connections=[
+        {name:'Juan M.',action:'Shopify'},
+        {name:'María P.',action:'Tienda Nube'},
+        {name:'Carlos L.',action:'Shopify'},
+        {name:'Ana G.',action:'Tienda Nube'},
+        {name:'Roberto H.',action:'Shopify'}
+      ];
+      var notifEl=document.getElementById('sales-notification');
+      var notifMsg=document.getElementById('notif-message');
+      function showNotif(){
+        if(!notifMsg||!notifEl) return;
+        var c=connections[Math.floor(Math.random()*connections.length)];
+        notifMsg.innerHTML='<strong>'+c.name+'</strong> acaba de sincronizar sus ventas de '+c.action+'.';
+        notifEl.classList.add('visible');
+        setTimeout(function(){notifEl.classList.remove('visible');},5000);
+      }
+      setTimeout(function(){showNotif();setInterval(showNotif,25000);},8000);
+    });
+  });
+})();
+</script>
+</body>
+</html>
